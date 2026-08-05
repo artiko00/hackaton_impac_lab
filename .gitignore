@@ -1,3 +1,129 @@
+# ---------------------------------------------------------------
+# Datos crudos y planillas pesadas
+# Regla dura del proyecto: cero PII en el repo. Los datasets crudos
+# (REM/DEIS y similares) se descargan localmente, nunca se commitean.
+# ---------------------------------------------------------------
+
+# Planillas de cálculo (familia Excel completa + Numbers + OpenDocument)
+*.xls
+*.xlsx
+*.xlsm
+*.xlsb
+*.xlt
+*.xltx
+*.xltm
+*.xlam
+*.xla
+*.xlw
+*.ods
+*.ots
+*.fods
+*.numbers
+*.gsheet
+~$*.xls*
+*.parquet
+*.feather
+*.dta
+*.sav
+*.accdb
+*.mdb
+*.sqlite
+*.sqlite3
+*.db
+
+# Descargas crudas DEIS/REM (series anuales, cientos de MB)
+SerieP*.txt
+SerieP*.csv
+establecimientos_*.csv
+
+# Toda la carpeta de datos de analitica/ queda fuera del repo.
+# Incluye tanto las descargas crudas DEIS/REM como las salidas agregadas:
+# nada con datos se versiona. El pipeline en analitica/ las regenera.
+/analitica/data/
+
+# Datos crudos sueltos en analitica/
+/analitica/*.csv
+/analitica/*.txt
+/analitica/*.zip
+/analitica/*.7z
+
+# Comprimidos en general
+*.zip
+*.rar
+*.7z
+*.tar
+*.tar.gz
+*.tgz
+
+# Exportables generados (PDF/imágenes de exploración)
+*.pdf
+
+# ---------------------------------------------------------------
+# Python
+# ---------------------------------------------------------------
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+build/
+dist/
+.venv/
+venv/
+env/
+.python-version.local
+
+# Notebooks
+.ipynb_checkpoints/
+*-checkpoint.ipynb
+
+# Herramientas
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# ---------------------------------------------------------------
+# Node / frontend
+# ---------------------------------------------------------------
+node_modules/
+.next/
+.nuxt/
+.turbo/
+.parcel-cache/
+*.log
+npm-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# ---------------------------------------------------------------
+# Secretos y configuración local
+# ---------------------------------------------------------------
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+credentials.json
+service-account*.json
+
+# ---------------------------------------------------------------
+# Sistema operativo / editores
+# ---------------------------------------------------------------
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+Thumbs.db
+desktop.ini
+.idea/
+*.swp
+*.swo
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
 
 # artefactos de herramientas de navegador
 .playwright-mcp/
