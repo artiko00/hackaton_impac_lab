@@ -227,6 +227,18 @@ cd apps/app-gecko && npm run build
 
 Al desplegar, app-web necesita `PUBLIC_URL_APP_GECKO` apuntando a la URL pública de app-gecko. Si no se define, cae a `http://localhost:4322`, que solo sirve en desarrollo.
 
+## Pendientes conocidos
+
+Cosas detectadas y **no resueltas**. Están acá para que nadie las redescubra ni las presente como sorpresa ante el jurado.
+
+| Pendiente | Detalle | Impacto |
+|---|---|---|
+| **Desborde con texto al 200 %** | En app-web, subir *solo* el tamaño de fuente del navegador (sin zoom) desborda horizontalmente: la landing da 469 px contra 360 de viewport, y `/menu` da 393. La causa son los grid items de `.pila`, con `min-width: auto` y `overflow-wrap: normal`: el ancho mínimo de una palabra larga estira el contenedor. El arreglo son dos líneas en `tokens.css`. app-gecko **no** tiene el problema. | Medio. Contradice la regla del propio `tokens.css` («zoom 200 % tiene que funcionar») y afecta justo al usuario de 50+ con presbicia. El zoom de navegador (Ctrl +) sí funciona. |
+| **El perfil de app-gecko no está definido** | El copy del tercer botón («Quiero que me acompañen después de hoy») es deliberadamente vago porque todavía no se decidió qué hace el perfil: ¿recordatorios del control, guardar progreso, seguimiento con el equipo clínico? | Alto para el pitch: sin esto, el botón promete algo que no se puede explicar. |
+| **Claude quedó opcional en el flujo** | Al no haber brief obligatorio, el paciente puede completar el recorrido sin usar el chat. Ver [flujo-usuario.md](docs/flujo-usuario.md#riesgo-frente-a-la-rúbrica-del-lab). | Alto ante la rúbrica. Mitigado con jerarquía visual: la demo entra por el botón verde. |
+| **El catálogo de apoyos es semilla** | Los datos de `lib/apoyos.ts` están pendientes de verificar y el sitio lo declara al pie de la lista. | Alto: la regla dura 4 exige fuente para toda afirmación. |
+| **Fechas de la rúbrica** | La plataforma del Lab dice «6 mayo» y «7 mayo»; el Lab es en agosto. Ver [rubrica.md](docs/rubrica.md). | Bajo, pero conviene confirmarlo con la organización. |
+
 ## Estructura del proyecto
 
 ```
@@ -254,6 +266,7 @@ Al desplegar, app-web necesita `PUBLIC_URL_APP_GECKO` apuntando a la URL públic
     ├── marca.md               # Hoja de marca: archivos, color y reglas de uso
     ├── rubrica.md             # Rúbrica de evaluación del Lab, transcrita
     ├── pitch.md               # Pitch y argumento ante el jurado
+    ├── capturas/              # Capturas de pantalla del sitio
     └── entregables/           # Entregables del formulario del Lab
 ```
 
