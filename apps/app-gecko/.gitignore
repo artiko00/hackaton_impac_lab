@@ -1,0 +1,19 @@
+# dependencias
+node_modules/
+
+# salida de build
+dist/
+.output/
+.astro/
+
+# entorno — NUNCA commitear la API key
+.env
+.env.local
+.env.*.local
+
+# sistema
+.DS_Store
+*.log
+npm-debug.log*
+.vscode/
+.idea/

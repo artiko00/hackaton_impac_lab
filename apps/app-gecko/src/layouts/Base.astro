@@ -1,0 +1,142 @@
+---
+/**
+ * Base.astro — el marco de las tres pantallas de app-gecko.
+ *
+ * Trae: html lang="es-CL", viewport, tokens.css (copia del contrato visual de
+ * app-web) + campos.css (los <input>, que son lo único propio de esta app), la
+ * marca en el <head>, la BANDA DE DEMO y el pie con lo que recuerda la pestaña.
+ *
+ * La banda de demo está acá y no en cada página a propósito, por la misma razón
+ * que en app-web el botón de derivación vive en el layout: un aviso que hay que
+ * acordarse de poner no es un aviso. Todo lo de esta app es simulado, así que
+ * el rótulo tiene que estar en las tres pantallas sin excepción.
+ */
+import '../styles/tokens.css';
+import '../styles/campos.css';
+
+export interface Props {
+  /** Título de la pestaña. */
+  titulo: string;
+  descripcion?: string;
+  /** false para ocultar el pie de memoria. */
+  mostrarMemoria?: boolean;
+  clase?: string;
+}
+
+const {
+  titulo,
+  descripcion = 'Registro de ejemplo de gecko. Demo del Claude Impact Lab: datos sintéticos, sin envío de correos.',
+  mostrarMemoria = true,
+  clase = '',
+} = Astro.props;
+---
+
+<html lang="es-CL">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light" />
+    <meta name="theme-color" content="#FCF7F1" />
+    <meta name="description" content={descripcion} />
+    <meta name="robots" content="noindex" />
+    {/* Misma marca que app-web: el gecko en diagonal. Ver docs/marca.md. */}
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <title>{titulo}</title>
+  </head>
+  <body>
+    {
+      /* Banda de demo. Va ARRIBA de todo y en las tres pantallas: si el jurado
+         abre cualquiera, tiene que ver en un segundo que nada de esto es real.
+         No es la voz de la enfermera — es la voz de la página, y por eso lleva
+         el rojo de aviso y su propia etiqueta, igual que .aviso en tokens.css. */
+      <div class="banda-demo">
+        <div class="contenedor">
+          <div class="lectura">
+            <p class="banda-demo__etiqueta">Demo · no es un registro real</p>
+            <p class="banda-demo__texto">
+              Este registro está simulado de principio a fin: no se envía ningún correo, el
+              código es fijo y el perfil es de una persona inventada.
+            </p>
+          </div>
+        </div>
+      </div>
+    }
+
+    <main class={clase}>
+      <slot />
+    </main>
+
+    {
+      mostrarMemoria && (
+        <footer class="pie oculto" id="pie-memoria" data-pie-memoria>
+          <div class="contenedor">
+            <div class="lectura">
+              <p class="pie__memoria">
+                Esta pestaña recuerda: <strong data-memoria-resumen></strong>. Se olvida sola
+                cuando la cierras. No hay cookies ni nada guardado fuera de tu navegador.
+              </p>
+              <button type="button" class="pie__borrar" data-borrar-memoria>
+                Borrar lo que recuerda
+              </button>
+            </div>
+          </div>
+        </footer>
+      )
+    }
+
+    <style>
+      /* Visible sin gritar: borde rojo abajo, papel de fondo, ancho completo.
+         Cero sombras y cero gradientes, como todo el resto. */
+      .banda-demo {
+        border-bottom: 2px solid var(--aviso);
+        padding-block: var(--esp-2);
+        margin-bottom: var(--esp-3);
+      }
+
+      .banda-demo__etiqueta {
+        font-family: var(--fuente-sans);
+        font-size: var(--txt-13);
+        font-weight: var(--peso-fuerte);
+        letter-spacing: var(--versalita-espaciado);
+        text-transform: uppercase;
+        color: var(--aviso);
+      }
+
+      .banda-demo__texto {
+        font-size: var(--txt-18);
+        line-height: var(--lh-cuerpo);
+        color: var(--tinta);
+        margin-top: var(--esp-1);
+      }
+    </style>
+
+    <script>
+      // Pie de memoria: solo aparece si esta pestaña guardó algo, y muestra el
+      // dato a la vista. Borrar es inmediato y devuelve al inicio limpio.
+      import { hayMemoria, leerCorreo, leerCondicion, borrarTodo, CLAVES } from '../lib/demo';
+
+      const pie = document.querySelector<HTMLElement>('[data-pie-memoria]');
+      if (pie && hayMemoria()) {
+        const partes: string[] = [];
+        // Solo se nombra el correo si de verdad está guardado: leerCorreo() cae
+        // al de ejemplo cuando no hay nada, y decir que lo recuerda sería falso.
+        if (sessionStorage.getItem(CLAVES.correo)) partes.push(leerCorreo());
+        const condicion = leerCondicion();
+        if (condicion) partes.push(condicion);
+
+        const destino = pie.querySelector<HTMLElement>('[data-memoria-resumen]');
+        if (destino && partes.length > 0) {
+          destino.textContent = partes.join(', ');
+          pie.classList.remove('oculto');
+        }
+      }
+
+      pie?.querySelector<HTMLElement>('[data-borrar-memoria]')?.addEventListener('click', () => {
+        borrarTodo();
+        window.location.href = '/';
+      });
+    </script>
+  </body>
+</html>

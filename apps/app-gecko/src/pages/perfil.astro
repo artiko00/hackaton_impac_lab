@@ -1,0 +1,124 @@
+---
+/**
+ * Paso 3 · El perfil.
+ *
+ * ⚠️ TODOS los datos de esta pantalla son inventados. Rosa no existe, el CESFAM
+ * no existe y la fecha del control se escribió a mano. La pantalla lo dice
+ * arriba y lo repite dato por dato. Ver src/lib/pacienteMock.ts.
+ *
+ * REGLA DURA 4: acá no hay ni una cifra clínica —ni metas, ni umbrales, ni
+ * frecuencias de control—, porque cada una necesitaría citar su guía y este
+ * perfil no es el lugar donde se cita. Si algún día muestra una, va con fuente.
+ *
+ * REGLA DURA 3: la condición que aparece es la que la persona eligió en app-web
+ * y que un profesional ya le había dicho. Esta página no diagnostica nada.
+ *
+ * El pie de memoria del layout va apagado: este perfil ya muestra el correo
+ * guardado y trae su propio botón de borrado, más grande y más a mano.
+ */
+import Base from '../layouts/Base.astro';
+import AvisoPagina from '../components/AvisoPagina.astro';
+import { NOMBRE_MOCK, PERFIL_MOCK } from '../lib/pacienteMock';
+---
+
+<Base titulo="Tu perfil — gecko" mostrarMemoria={false}>
+  <div class="contenedor">
+    <div class="lectura pila pila--40 perfil">
+      <header class="pila pila--8">
+        <p class="versalita perfil__rotulo">Perfil de ejemplo</p>
+        <h1 class="titular perfil__titular">Hola, {NOMBRE_MOCK}.</h1>
+        <p class="cuerpo">Entraste. Esto es lo que gecko tiene guardado de ti.</p>
+      </header>
+
+      <AvisoPagina
+        etiqueta="Datos inventados"
+        texto={`${NOMBRE_MOCK} no existe. Todo lo que ves abajo se escribió a mano para esta demo: no sale de ninguna ficha clínica, de ningún registro y de ninguna persona real.`}
+      />
+
+      {/* La condición no es un dato inventado: es la palabra que la propia
+          persona eligió en app-web. Por eso va aparte y con su aclaración. */}
+      <section class="pila pila--8 perfil__condicion oculto" data-bloque-condicion>
+        <h2 class="versalita perfil__rotulo">Lo que estamos acompañando</h2>
+        <p class="perfil__valor" data-condicion></p>
+        <p class="nota">
+          Es lo que elegiste al entrar. El diagnóstico lo hizo tu equipo de salud, no esta
+          página.
+        </p>
+      </section>
+
+      <section class="pila">
+        <h2 class="versalita perfil__rotulo">Tu acompañamiento</h2>
+        <ul class="tarjetas">
+          {
+            PERFIL_MOCK.map((dato) => (
+              <li class="tarjeta">
+                <p class="tarjeta__meta">{dato.etiqueta}</p>
+                <p class="tarjeta__titulo">{dato.valor}</p>
+                <p class="nota perfil__aclaracion">{dato.nota}</p>
+              </li>
+            ))
+          }
+        </ul>
+      </section>
+
+      <section class="pila pila--8">
+        <h2 class="versalita perfil__rotulo">Tu correo en esta demo</h2>
+        <p class="perfil__valor" data-correo></p>
+        <p class="nota">
+          Vive solo en la memoria de esta pestaña. Se borra cuando la cierras, y también si
+          aprietas el botón de abajo. No hay cookies, no hay servidor y no hay copia en ninguna
+          parte.
+        </p>
+      </section>
+
+      <button class="boton boton--contorno" type="button" data-borrar>
+        Salir y borrar lo guardado
+      </button>
+    </div>
+  </div>
+</Base>
+
+<style>
+  .perfil { padding-bottom: var(--esp-4); }
+  .perfil__titular { font-size: var(--txt-28); }
+  .perfil__rotulo { color: var(--tinta-suave); }
+
+  /* El dato importante de un bloque: 21px, tinta plena. */
+  .perfil__valor {
+    font-size: var(--txt-21);
+    color: var(--tinta);
+  }
+
+  .perfil__condicion {
+    border-left: 2px solid var(--verde);
+    padding-left: var(--esp-2);
+  }
+
+  .perfil__aclaracion { margin-top: 0.375rem; }
+</style>
+
+<script>
+  import { ETIQUETA_CLINICA } from '../lib/condicion';
+  import { borrarTodo, leerCondicion, leerCorreo } from '../lib/demo';
+
+  // Correo y condición salen de sessionStorage y se pintan en el cliente.
+  const destinoCorreo = document.querySelector<HTMLElement>('[data-correo]');
+  if (destinoCorreo) destinoCorreo.textContent = leerCorreo();
+
+  // Si esta pestaña no trae condición, el bloque simplemente no se muestra: es
+  // mejor que no esté que inventarle una condición a alguien.
+  const condicion = leerCondicion();
+  if (condicion) {
+    const bloque = document.querySelector<HTMLElement>('[data-bloque-condicion]');
+    const destino = document.querySelector<HTMLElement>('[data-condicion]');
+    if (bloque && destino) {
+      destino.textContent = ETIQUETA_CLINICA[condicion];
+      bloque.classList.remove('oculto');
+    }
+  }
+
+  document.querySelector<HTMLElement>('[data-borrar]')?.addEventListener('click', () => {
+    borrarTodo();
+    window.location.href = '/';
+  });
+</script>

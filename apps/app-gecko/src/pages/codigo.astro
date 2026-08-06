@@ -1,0 +1,111 @@
+---
+/**
+ * Paso 2 · El código.
+ *
+ * ⚠️ MOCK DECLARADO. No se envía ningún correo y el código es fijo: está
+ * escrito en pantalla, en grande, antes del campo. Mismo criterio que
+ * apps/app-web/src/lib/guionSimulado.ts — lo simulado se declara y no se
+ * disfraza de real. Un código de verdad no se muestra nunca en la misma
+ * pantalla donde se pide; que acá sí se muestre es exactamente la señal de que
+ * esto es una demo.
+ *
+ * El correo se muestra de vuelta para que la persona vea qué hay en memoria.
+ * Sale de sessionStorage y se pinta en el cliente: no viaja en la URL.
+ */
+import Base from '../layouts/Base.astro';
+import AvisoPagina from '../components/AvisoPagina.astro';
+import CampoTexto from '../components/CampoTexto.astro';
+import { CODIGO_DEMO } from '../lib/demo';
+---
+
+<Base titulo="Escribe el código — gecko">
+  <div class="contenedor">
+    <div class="lectura pila pila--40 codigo">
+      <div class="pila pila--8">
+        <h1 class="titular codigo__titular">Ahora escribe el código.</h1>
+        <p class="cuerpo">
+          Si esto fuera de verdad, el código habría llegado a
+          <strong data-correo>tu correo</strong>. Como es una demo, lo dejo escrito acá abajo
+          para que lo copies.
+        </p>
+      </div>
+
+      <AvisoPagina
+        etiqueta="El código de la demo"
+        texto="No enviamos ningún correo. Este código es siempre el mismo y sirve para cualquier correo que hayas escrito."
+      >
+        <p class="codigo__valor tabular">{CODIGO_DEMO}</p>
+      </AvisoPagina>
+
+      <form class="formulario" id="form-codigo" novalidate>
+        <CampoTexto
+          id="otp"
+          etiqueta="Código de 6 cifras"
+          tipo="text"
+          inputmode="numeric"
+          autocomplete="one-time-code"
+          maxlength={6}
+          placeholder="––––––"
+          claseControl="campo__control--codigo"
+          ayuda="Son las seis cifras que están más arriba."
+        />
+
+        <button class="boton boton--verde" type="submit">Entrar a mi perfil</button>
+      </form>
+
+      <a class="boton boton--contorno" href="/">Volver y cambiar el correo</a>
+    </div>
+  </div>
+</Base>
+
+<style>
+  .codigo { padding-bottom: var(--esp-4); }
+  .codigo__titular { font-size: var(--txt-28); }
+
+  /* El código, en grande y separado, para que se copie sin equivocarse desde un
+     teléfono al sol. Va dentro del bloque de aviso a propósito: así se lee junto
+     con la frase que dice que es de una demo, no como un dato suelto. */
+  .codigo__valor {
+    font-family: var(--fuente-sans);
+    font-size: var(--txt-34);
+    font-weight: var(--peso-fuerte);
+    letter-spacing: 0.2em;
+    color: var(--aviso);
+    margin-top: var(--esp-2);
+  }
+</style>
+
+<script>
+  import { CODIGO_DEMO, codigoCorrecto, leerCorreo } from '../lib/demo';
+  import { mostrarError, limpiarError } from '../lib/errores';
+
+  // El correo se pinta en el cliente desde sessionStorage. Si esta pestaña no
+  // recuerda nada (entrada directa a /codigo), leerCorreo() cae al de ejemplo.
+  const destinoCorreo = document.querySelector<HTMLElement>('[data-correo]');
+  if (destinoCorreo) destinoCorreo.textContent = leerCorreo();
+
+  const form = document.querySelector<HTMLFormElement>('#form-codigo');
+  const otp = document.querySelector<HTMLInputElement>('#otp');
+
+  otp?.addEventListener('input', () => limpiarError(otp));
+
+  form?.addEventListener('submit', (evento) => {
+    evento.preventDefault();
+    if (!otp) return;
+
+    const valor = otp.value.trim();
+    if (valor === '') {
+      mostrarError(otp, `Falta el código. Es el ${CODIGO_DEMO} que está más arriba.`);
+      return;
+    }
+    if (!codigoCorrecto(valor)) {
+      mostrarError(
+        otp,
+        `Ese código no es. En esta demo el código es siempre ${CODIGO_DEMO}, está escrito más arriba.`,
+      );
+      return;
+    }
+
+    window.location.href = '/perfil';
+  });
+</script>

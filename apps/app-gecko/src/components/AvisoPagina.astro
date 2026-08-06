@@ -1,0 +1,27 @@
+---
+/**
+ * AvisoPagina.astro — la voz de la PÁGINA, nunca la de la enfermera.
+ *
+ * Mismo componente y mismo criterio que apps/app-web/src/components/AvisoPagina.astro:
+ * borde rojo, etiqueta propia y jamás burbuja beige. Acá se usa para declarar
+ * lo que está simulado en cada paso — el correo de ejemplo, el código fijo, el
+ * perfil inventado.
+ */
+export interface Props {
+  /** Texto principal del aviso, 18px. */
+  texto: string;
+  /** Etiqueta en versalitas. Por defecto "AVISO DE LA PÁGINA". */
+  etiqueta?: string;
+  id?: string;
+  clase?: string;
+}
+
+const { texto, etiqueta = 'Aviso de la página', id, clase = '' } = Astro.props;
+---
+
+<section class={['aviso', clase].filter(Boolean).join(' ')} id={id}>
+  <p class="aviso__etiqueta">{etiqueta}</p>
+  <p class="aviso__texto">{texto}</p>
+  <slot name="nota" />
+  <slot />
+</section>

@@ -1,0 +1,70 @@
+---
+/**
+ * CampoTexto.astro — el campo de esta app. app-web no tiene ninguno.
+ *
+ * Accesibilidad, que acá no es opcional (usuarios de 50+, presbicia, pantalla
+ * al sol): <label> real asociado por for/id, la ayuda ANTES del control y
+ * enlazada por aria-describedby, y el error en TEXTO además del borde rojo.
+ *
+ * El párrafo de error se renderiza siempre, vacío y oculto, con role="alert":
+ * así el lector de pantalla lo anuncia cuando aparece, sin insertar nodos.
+ *
+ * El <input> NO lleva atributo `name` a propósito. Si el JS de la página falla
+ * y el navegador envía el formulario a la antigua, un campo sin name no viaja
+ * en la URL — y un correo en la barra de direcciones queda en el historial.
+ * Es un guardarraíl de PII, no un olvido.
+ */
+export interface Props {
+  /** id del input. El label apunta acá y el error se llama `${id}-error`. */
+  id: string;
+  etiqueta: string;
+  tipo?: 'email' | 'text';
+  /** Texto de ayuda que se lee antes de escribir. */
+  ayuda?: string;
+  /** Valor inicial. En el campo de correo viene el correo sintético. */
+  valor?: string;
+  placeholder?: string;
+  inputmode?: 'email' | 'numeric' | 'text';
+  autocomplete?: string;
+  maxlength?: number;
+  /** Clase extra para el control (p. ej. campo__control--codigo). */
+  claseControl?: string;
+}
+
+const {
+  id,
+  etiqueta,
+  tipo = 'text',
+  ayuda,
+  valor,
+  placeholder,
+  inputmode,
+  autocomplete,
+  maxlength,
+  claseControl = '',
+} = Astro.props;
+
+const idAyuda = `${id}-ayuda`;
+const idError = `${id}-error`;
+/* El input se describe con la ayuda y con el error: los dos se leen después
+   del nombre del campo, en ese orden. */
+const descrito = [ayuda && idAyuda, idError].filter(Boolean).join(' ');
+---
+
+<div class="campo" data-campo>
+  <label class="campo__etiqueta" for={id}>{etiqueta}</label>
+  {ayuda && <p class="campo__ayuda" id={idAyuda}>{ayuda}</p>}
+  <input
+    class={['campo__control', claseControl].filter(Boolean).join(' ')}
+    id={id}
+    type={tipo}
+    value={valor}
+    placeholder={placeholder}
+    inputmode={inputmode}
+    autocomplete={autocomplete}
+    maxlength={maxlength}
+    aria-describedby={descrito}
+    spellcheck="false"
+  />
+  <p class="campo__error oculto" id={idError} role="alert" data-error></p>
+</div>

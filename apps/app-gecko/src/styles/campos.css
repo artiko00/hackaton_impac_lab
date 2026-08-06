@@ -1,0 +1,127 @@
+/* ============================================================================
+   campos.css — lo ÚNICO propio de app-gecko: los <input>.
+
+   tokens.css dice, con razón, que "no hay <input> ni <textarea> en el sitio:
+   no existen estilos para ellos". Eso vale para app-web, donde el paciente
+   avanza siempre eligiendo. Acá sí hay dos campos —un correo y un código— y
+   por eso este archivo existe APARTE: tokens.css es copia literal y no se le
+   agrega nada que app-web no tenga.
+
+   Los campos respetan el mismo contrato que el resto:
+   - CERO gradientes, CERO sombras.
+   - Nada bajo 19px en contenido. El campo escribe a 21px.
+   - Área táctil mínima 56px (--tap-min).
+   - Todo en rem. Zoom 200% sin desborde horizontal.
+   - Foco visible: lo da la regla global :focus-visible de tokens.css.
+   - Un solo breakpoint, >=768px, y acá no hace falta ninguno.
+   - El error se dice en TEXTO, no solo con el borde rojo.
+   ========================================================================= */
+
+/* Un campo = etiqueta + ayuda + control + error, apilados. */
+.campo {
+  display: grid;
+  gap: var(--esp-1);
+}
+
+/* La etiqueta es un <label> de verdad, asociado por for/id. Nunca placeholder
+   como etiqueta: el placeholder se va cuando la persona escribe, y con
+   presbicia y pantalla al sol eso deja el campo sin nombre. */
+.campo__etiqueta {
+  font-size: var(--txt-19);
+  font-weight: var(--peso-fuerte);
+  color: var(--tinta);
+  line-height: 1.35;
+}
+
+/* Ayuda que se lee ANTES de escribir. Va sobre el control a propósito. */
+.campo__ayuda {
+  font-family: var(--fuente-sans);
+  font-size: var(--txt-16);
+  color: var(--tinta-suave);
+  line-height: 1.45;
+}
+
+/* El control. Borde 2px sólido como el botón de respuesta: el sistema ya sabe
+   dibujar con bordes, no hace falta inventar una superficie nueva. */
+.campo__control {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  min-height: var(--tap-min);
+  margin: 0;
+  padding: 0.875rem var(--esp-2); /* 14px 16px */
+  border: 2px solid var(--tinta);
+  border-radius: var(--radio-burbuja);
+  background: var(--blanco);
+  color: var(--tinta);
+  font-family: var(--fuente-serif);
+  font-size: var(--txt-21);
+  font-weight: var(--peso-normal);
+  line-height: 1.35;
+}
+
+/* El placeholder es un ejemplo, no una etiqueta. Contraste suficiente para que
+   no parezca texto ya escrito. */
+.campo__control::placeholder {
+  color: var(--tinta-suave);
+  opacity: 1;
+}
+
+/* Campo en error: borde rojo Y mensaje escrito. El color solo nunca alcanza. */
+.campo--error .campo__control {
+  border-color: var(--aviso);
+}
+
+/* El mensaje de error es contenido, no una nota al pie: va a 19px. */
+.campo__error {
+  display: flex;
+  gap: 0.5rem;
+  align-items: baseline;
+  font-size: var(--txt-19);
+  line-height: var(--lh-cuerpo);
+  color: var(--aviso);
+}
+
+/* La cruz es decorativa: lo que informa es el texto. El `/ ''` le da texto
+   alternativo vacío, así el lector de pantalla lee el mensaje y no "cruz". */
+.campo__error::before {
+  content: '✕' / '';
+  font-family: var(--fuente-sans);
+  font-weight: var(--peso-fuerte);
+}
+
+/* Campo del código: cifras separadas, tabulares y centradas. Grande porque es
+   lo único que hay que copiar de una pantalla a otra. */
+.campo__control--codigo {
+  font-size: var(--txt-28);
+  letter-spacing: 0.2em;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  /* El letter-spacing agrega un hueco al final de la última cifra; este padding
+     asimétrico lo compensa para que el texto quede ópticamente centrado. */
+  padding-inline: var(--esp-2) calc(var(--esp-2) - 0.2em);
+}
+
+/* Un campo con su botón, apilados. En escritorio SIGUEN apilados: el botón a
+   la derecha del campo lo dejaría bajo el área táctil mínima en 360px y no vale
+   la pena tener dos layouts para eso. */
+.formulario {
+  display: grid;
+  gap: var(--esp-3);
+}
+
+/* ============================================================================
+   PALABRAS LARGAS A 200% DE ZOOM
+   ========================================================================= */
+
+/* A 200% de tamaño de texto hay palabras que solas no caben en la columna de
+   360px: "paciente.demo@ejemplo.cl" son 24 caracteres sin un espacio, y
+   "ACOMPAÑAMIENTO" en versalitas tampoco cabe. El problema no es que se corten
+   feo: es que las pilas del sistema son `display: grid`, y el min-content de
+   esa palabra estira la columna entera y saca de pantalla a todos sus hermanos.
+   Con `anywhere` —el único valor que además REDUCE el min-content, a diferencia
+   de `break-word`— la palabra parte en dos líneas y el layout no desborda.
+   Va en el body porque el correo también se imprime en el pie, fuera de <main>. */
+body {
+  overflow-wrap: anywhere;
+}

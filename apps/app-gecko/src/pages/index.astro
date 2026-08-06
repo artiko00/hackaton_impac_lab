@@ -1,0 +1,154 @@
+---
+/**
+ * Paso 1 · Entrada y registro.
+ *
+ * Llega desde app-web con `?c=diabetes` o `?c=hipertension`. Esa palabra sirve
+ * solo para dar contexto al saludo; si no viene, la pantalla funciona igual y
+ * el saludo queda neutro.
+ *
+ * LA TENSIÓN DE ESTA PANTALLA: en la primera web le prometimos a la persona
+ * "no pedimos tu nombre ni tu RUT. Nunca". Y esta es la pantalla que sí le pide
+ * algo. La promesa se mantiene —no pedimos nombre ni RUT— pero el correo sí se
+ * pide, y por eso el copy lo dice de frente en vez de disimularlo. Nada de
+ * "regístrate para una mejor experiencia".
+ *
+ * CERO PII: el campo viene precargado con un correo sintético y la pantalla
+ * pide explícitamente que nadie escriba el suyo. Lo que se escriba vive solo en
+ * sessionStorage. Ver src/lib/demo.ts.
+ */
+import Base from '../layouts/Base.astro';
+import AvisoPagina from '../components/AvisoPagina.astro';
+import CampoTexto from '../components/CampoTexto.astro';
+import { CORREO_DEMO } from '../lib/demo';
+---
+
+<Base titulo="Entrar a tu perfil — gecko">
+  <div class="contenedor">
+    <div class="lectura pila pila--40 entrada">
+      <header class="pila pila--24">
+        {/* La marca aparece acá, como en la landing de app-web. 240px: bajo eso
+            el gecko pierde los dedos. Ver docs/marca.md. */}
+        <img class="entrada__logo" src="/marca/logo.svg" alt="gecko" width="240" height="69" />
+
+        <div class="pila pila--8">
+          <p class="entrada__saludo">Hola otra vez.</p>
+          {/* Este párrafo aparece solo si la URL trae la condición. */}
+          <p class="entrada__saludo oculto" data-contexto>
+            Veo que vienes por tu <span data-condicion></span>.
+          </p>
+          <h1 class="titular entrada__titular">
+            Para acompañarte hasta el control necesito una sola cosa.
+          </h1>
+        </div>
+      </header>
+
+      <p class="cuerpo">
+        En la pantalla anterior te dije que no pedimos tu nombre ni tu RUT. Eso sigue en pie.
+        Pero para avisarte cuando se acerque tu control tengo que poder escribirte a alguna
+        parte, y para eso necesito un correo. Nada más: un correo.
+      </p>
+
+      <AvisoPagina
+        texto="Esto es una demo, así que el campo ya viene con un correo de ejemplo. No escribas el tuyo: acá no hace falta, y no queremos tenerlo."
+      >
+        <p slot="nota" class="nota entrada__aclaracion">
+          Si lo cambias, ese correo queda solo en la memoria de esta pestaña y se borra cuando
+          la cierras. No sale de tu navegador: esta demo no tiene servidor al que mandarlo.
+        </p>
+      </AvisoPagina>
+
+      {/* novalidate: los mensajes de error los escribimos nosotros, en español y
+          en el mismo lugar siempre. El globo del navegador es más chico, se va
+          solo y no lo lee bien un lector de pantalla. */}
+      <form class="formulario" id="form-correo" novalidate>
+        {/* autocomplete="off" a propósito, aunque lo normal en un campo de
+            correo sea "email": con autocompletado el navegador ofrece el correo
+            REAL de quien está mirando, que es exactamente lo que esta pantalla
+            pide no escribir. Acá el valor correcto ya viene puesto. */}
+        <CampoTexto
+          id="correo"
+          etiqueta="Tu correo"
+          tipo="email"
+          inputmode="email"
+          autocomplete="off"
+          valor={CORREO_DEMO}
+          ayuda="Ya viene lleno con el correo de ejemplo de la demo."
+        />
+
+        <button class="boton boton--verde" type="submit">
+          Pedir el código
+          <span class="boton__sub">En la demo el código aparece en la pantalla siguiente.</span>
+        </button>
+      </form>
+    </div>
+  </div>
+</Base>
+
+<style>
+  .entrada { padding-bottom: var(--esp-4); }
+
+  /* Igual que en la landing de app-web: el logo va en px A PROPÓSITO, única
+     excepción a "todo en rem". Quien sube el tamaño de letra quiere leer el
+     texto, no ver un logo gigante empujando el campo fuera de pantalla. */
+  .entrada__logo { width: 240px; height: auto; justify-self: start; }
+
+  .entrada__saludo {
+    font-size: var(--txt-19);
+    color: var(--tinta-suave);
+  }
+
+  .entrada__titular { font-size: var(--txt-28); }
+
+  /* La letra chica del aviso necesita aire propio: pegada al texto de 18px se
+     lee como una sola masa. */
+  .entrada__aclaracion { margin-top: var(--esp-1); }
+
+  @media (min-width: 768px) {
+    .entrada__titular { font-size: var(--txt-30); }
+  }
+</style>
+
+<script>
+  // Contexto por la URL + guardado del correo. Todo de cliente: no hay servidor.
+  import { condicionDeUrl, ETIQUETA_CONDICION } from '../lib/condicion';
+  import { correoValido, guardarCorreo, guardarCondicion, leerCondicion } from '../lib/demo';
+  import { mostrarError, limpiarError } from '../lib/errores';
+
+  // La condición puede venir en la URL o quedar de un paso anterior de esta
+  // misma pestaña (si la persona volvió atrás). La URL manda.
+  const condicion = condicionDeUrl(window.location) ?? leerCondicion();
+  if (condicion) {
+    guardarCondicion(condicion);
+    const contexto = document.querySelector<HTMLElement>('[data-contexto]');
+    const palabra = document.querySelector<HTMLElement>('[data-condicion]');
+    if (contexto && palabra) {
+      palabra.textContent = ETIQUETA_CONDICION[condicion];
+      contexto.classList.remove('oculto');
+    }
+  }
+
+  const form = document.querySelector<HTMLFormElement>('#form-correo');
+  const correo = document.querySelector<HTMLInputElement>('#correo');
+
+  correo?.addEventListener('input', () => limpiarError(correo));
+
+  form?.addEventListener('submit', (evento) => {
+    // Siempre se corta el envío nativo: no existe endpoint, y un GET dejaría el
+    // correo en la barra de direcciones y en el historial.
+    evento.preventDefault();
+    if (!correo) return;
+
+    const valor = correo.value.trim();
+    if (valor === '') {
+      mostrarError(correo, 'Falta el correo. Puedes dejar el de ejemplo que ya venía.');
+      return;
+    }
+    if (!correoValido(valor)) {
+      mostrarError(correo, 'Ese correo no se ve completo. Tiene que llevar un @ y un punto.');
+      return;
+    }
+
+    guardarCorreo(valor);
+    window.location.href = '/codigo';
+  });
+</script>
