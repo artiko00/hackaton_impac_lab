@@ -66,7 +66,13 @@ const hrefWhatsApp = `https://wa.me/?text=${encodeURIComponent(`${textoCompartir
       <!-- INSTITUCIÓN · TIPO (campos 1 y 2 de 8) -->
       <header class="pila pila--8">
         <p class="tarjeta__meta">{metaApoyo(apoyo)}</p>
-        <h1 class="titular">{apoyo.nombre}</h1>
+        {/* `nombre-oficial` permite partir la palabra: acá el titular es el
+            nombre real del programa ("Programa de Salud Cardiovascular") y no se
+            puede acortar sin faltar a la precisión. Con el texto al 200 % pide
+            370px de ancho mínimo y solo hay 280. Los titulares escritos por
+            nosotros NO llevan esta clase: ahí partir una palabra se ve mal y el
+            arreglo es escribir más corto. */}
+        <h1 class="titular nombre-oficial">{apoyo.nombre}</h1>
       </header>
 
       <!--
@@ -138,6 +144,14 @@ const hrefWhatsApp = `https://wa.me/?text=${encodeURIComponent(`${textoCompartir
     font-size: var(--txt-19);
     line-height: var(--lh-cuerpo);
     color: var(--tinta-cuerpo);
+
+    /* Igual que .nombre-oficial, y por el mismo motivo: todo lo que se lee en
+       esta pantalla es DATO del catálogo —requisitos, documentos, instituciones,
+       vigencias—, no copy nuestro. No podemos acortar "establecimiento de
+       atención primaria" para que quepa, así que se le permite partir la palabra
+       cuando el texto del navegador está agrandado. El estilo es scoped: no
+       afecta a las pantallas donde el copy sí es nuestro. */
+    overflow-wrap: anywhere;
   }
 
   .prosa strong {

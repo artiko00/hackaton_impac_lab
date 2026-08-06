@@ -134,6 +134,12 @@ const bajada = bajadaConsolidado(condicion);
      sólida está reservado al detalle de un apoyo. */
   .papel {
     border-top: 1px solid var(--separador);
+
+    /* Estos son los nombres con los que la persona va a pedir cada papel en el
+       CESFAM: "Comprobante de inscripción", "Constancia GES". No se acortan. Con
+       el texto del navegador al 200 % piden 315px y solo hay 305, así que se les
+       permite partir la palabra. Mismo criterio que .nombre-oficial. */
+    overflow-wrap: anywhere;
   }
 
   .papel__toque {

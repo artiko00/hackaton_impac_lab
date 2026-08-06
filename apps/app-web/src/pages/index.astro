@@ -16,7 +16,7 @@
 import Base from '../layouts/Base.astro';
 import BotonRespuesta from '../components/BotonRespuesta.astro';
 import AtajoReentrada from '../components/AtajoReentrada.astro';
-import { CONDICIONES, ETIQUETA_CORTA } from '../lib/condiciones';
+import { CONDICIONES, ETIQUETA_CORTA, ETIQUETA_TECNICA } from '../lib/condiciones';
 ---
 
 <Base
@@ -39,6 +39,11 @@ import { CONDICIONES, ETIQUETA_CORTA } from '../lib/condiciones';
         </div>
       </header>
 
+      {
+        /* La palabra grande es la que usa la persona ("Presión alta"); el
+           término técnico va debajo, para quien lo escuchó así en el box. Los
+           dos caminos de reconocimiento en el mismo botón. */
+      }
       <div class="botones">
         {
           CONDICIONES.map((condicion) => (
@@ -47,6 +52,7 @@ import { CONDICIONES, ETIQUETA_CORTA } from '../lib/condiciones';
               href={`/menu/${condicion}`}
               valor={condicion}
               clase="landing__opcion"
+              subtitulo={ETIQUETA_TECNICA[condicion]}
             >
               {ETIQUETA_CORTA[condicion]}
             </BotonRespuesta>

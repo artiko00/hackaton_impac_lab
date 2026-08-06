@@ -88,6 +88,13 @@ const {
 
   .documentos__texto {
     display: block;
+
+    /* Los nombres de los documentos son oficiales —"Comprobante de inscripción
+       en el CESFAM"— y no se pueden acortar: la persona tiene que pedir ese
+       papel con ese nombre. Con el texto del navegador al 200 % no caben en el
+       ancho de un teléfono, así que se les permite partir la palabra antes que
+       desbordar la pantalla. Mismo criterio que .nombre-oficial en tokens.css. */
+    overflow-wrap: anywhere;
   }
 
   .documentos__nombre {

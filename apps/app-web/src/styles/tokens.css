@@ -124,7 +124,33 @@ body {
   min-height: 100%;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
+
+  /* PALABRAS LARGAS. Alguien que sube SOLO el tamaño de letra del navegador
+     (no el zoom) lee "Hipertensión" a 60px en una columna de 265px: no cabe en
+     ninguna. El <html> declara lang="es-CL", así que `hyphens: auto` corta con
+     guion donde corresponde en español; `break-word` es la red de abajo para
+     cuando ni con guion cabe. Sin esto la página desborda en horizontal, y ese
+     es el ajuste que usa justo nuestro usuario de 50+ con presbicia.
+
+     `break-word` y NO `anywhere`, aunque `anywhere` cierre el desborde a
+     cualquier tamaño: `anywhere` parte en cualquier letra y deja "Diabe/tes" o
+     una "n" sola colgando en el botón. En una web de salud para gente mayor eso
+     es peor que un scroll horizontal. `break-word` parte solo cuando la palabra
+     de verdad no cabe en la línea, y junto al `min-width: 0` de abajo alcanza
+     para el 200 % que exige el sistema. */
+  overflow-wrap: break-word;
+  hyphens: auto;
 }
+
+/* NO se pone `min-width: 0` en los items de grid/flex, y es una decisión, no un
+   olvido. Cierra el desborde horizontal, pero al dejar que el track se encoja
+   por debajo del texto la palabra se sale de su caja y queda RECORTADA:
+   "Hipertensión" se leía "Iipertensió", sin H y sin n. Un scroll horizontal es
+   un fallo visible que alguien reporta; una palabra recortada es un fallo
+   silencioso que el usuario lee mal y nadie nota.
+
+   La palabra larga se resuelve en el copy, no acá: ver ETIQUETA_CORTA en
+   src/lib/condiciones.ts. */
 
 img, svg { max-width: 100%; display: block; }
 
@@ -234,6 +260,12 @@ strong, b { font-weight: var(--peso-fuerte); }
   color: var(--tinta-cuerpo);
 }
 
+/* Texto que NO podemos reescribir porque es un nombre oficial: programas del
+   Estado, convenios, instituciones. Se le permite partir la palabra para que no
+   desborde con el texto agrandado. Úsala solo ahí: en copy propio, la palabra
+   larga se arregla escribiendo más corto. */
+.nombre-oficial { overflow-wrap: anywhere; }
+
 /* Nota al pie / contador / subtítulo suelto. */
 .nota {
   font-family: var(--fuente-sans);
@@ -250,6 +282,13 @@ strong, b { font-weight: var(--peso-fuerte); }
   border-left: 2px solid var(--borde-apagado);
   padding-left: 0.625rem; /* 10px */
   line-height: 1.4;
+
+  /* Una cita es siempre texto ajeno: nombres de organismos, títulos de
+     orientaciones técnicas, URLs. Nada de eso se puede acortar —la fuente tiene
+     que quedar verificable, que es la regla dura 4— así que se le permite
+     partir la palabra. Sin esto, /urgencia desbordaba 519px contra 360 al subir
+     el texto al 200 %, y esa es la pantalla que alguien abre sintiéndose mal. */
+  overflow-wrap: anywhere;
 }
 
 /* Números tabulares para dosis, conteos y plazos. */
@@ -392,7 +431,15 @@ strong, b { font-weight: var(--peso-fuerte); }
   color: var(--papel);
   border: 0;
   font-size: var(--txt-30);
-  padding: 1.875rem var(--esp-3); /* 30px 24px */
+
+  /* El padding VERTICAL sigue en rem: crece con el texto y así el botón
+     mantiene su aire cuando la letra es grande.
+
+     El HORIZONTAL va en px y es chico a propósito. El botón ocupa todo el ancho
+     y su texto está centrado, así que ese espacio lateral no se ve; en rem, a
+     200 % pasaba a 48px por lado y le robaba 96px al texto, dejando "Diabetes"
+     sin dónde caber y sacando 11px de scroll horizontal a la página. */
+  padding: 1.875rem 12px; /* 30px vertical · 12px lateral */
 }
 
 /* Botón de reentrada, radio 12px. */
@@ -457,6 +504,12 @@ strong, b { font-weight: var(--peso-fuerte); }
   font-weight: var(--peso-fuerte);
   line-height: 1.2;
   margin-top: 0.25rem;
+
+  /* El título de una tarjeta es SIEMPRE el nombre oficial de un apoyo
+     ("Programa de Salud Cardiovascular", "PACAM — Alimentación
+     complementaria"), así que hereda el trato de .nombre-oficial: se le permite
+     partir la palabra. Ver esa regla más arriba para el por qué. */
+  overflow-wrap: anywhere;
 }
 
 .tarjeta__beneficio {

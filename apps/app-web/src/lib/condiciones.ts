@@ -114,10 +114,38 @@ export const ETIQUETA_CONDICION: Record<Condicion, string> = {
   hipertension: 'Hipertensión arterial',
 };
 
-/** Palabra corta, la del botón de la landing. */
+/**
+ * Palabra corta, la del botón de la landing.
+ *
+ * Es la palabra que usa LA PERSONA, no el término técnico: "presión alta" y no
+ * "hipertensión". Son las dos razones que pide el flujo:
+ *
+ *  1. Reconocimiento. El punto de fuga documentado en docs/flujo-usuario.md es
+ *     que alguien no sepa cuál de las dos condiciones tiene, y a la mayoría le
+ *     dijeron "tiene la presión alta". El guion del hilo ya habla así.
+ *  2. Cabe. "Hipertensión" es UNA palabra de 12 letras: con el texto del
+ *     navegador al 200 %, a 60px, no cabe en ninguna columna de un teléfono y
+ *     no se puede partir sin quedar ilegible. "Presión alta" son dos palabras y
+ *     se acomoda sola en dos líneas.
+ *
+ * El término técnico no se pierde: va como subtítulo del botón, para quien sí
+ * lo escuchó en el box. Y ETIQUETA_CONDICION sigue siendo el nombre clínico.
+ */
 export const ETIQUETA_CORTA: Record<Condicion, string> = {
   diabetes: 'Diabetes',
-  hipertension: 'Hipertensión',
+  hipertension: 'Presión alta',
+};
+
+/**
+ * El término técnico, como apoyo bajo la etiqueta corta en la landing.
+ * Lo más corto que sirva para reconocer: "hipertensión" y no "hipertensión
+ * arterial", porque cada palabra extra acá le quita margen a la pantalla con el
+ * texto del navegador agrandado. El nombre clínico completo vive en
+ * ETIQUETA_CONDICION.
+ */
+export const ETIQUETA_TECNICA: Record<Condicion, string> = {
+  diabetes: 'tipo 2',
+  hipertension: 'hipertensión',
 };
 
 /** Texto exacto de la barra superior del hilo (pantalla 2). */

@@ -75,13 +75,17 @@ const NOMBRE_COLOQUIAL: Record<Condicion, string> = {
           Quiero entender qué tengo
         </BotonRespuesta>
 
-        {/* 2 · Apoyos. Ya no está bloqueado: se entra directo. */}
+        {/* 2 · Apoyos. Ya no está bloqueado: se entra directo.
+            Dice "apoyos" y no "corresponde" por una razón medida: con el texto
+            del navegador al 200 %, "corresponde?" pide 265px de ancho mínimo y
+            dentro del botón solo hay 192px, así que desbordaba la pantalla.
+            Ninguna palabra de este botón pasa de 6 letras. */}
         <BotonRespuesta
           variante="primario"
           href={`/apoyos/${condicion}`}
           subtitulo="GES, FOFAR y convenios de farmacia"
         >
-          ¿Qué me corresponde?
+          ¿Qué apoyos tengo?
         </BotonRespuesta>
 
         {/* 3 · PROVISORIO A PROPÓSITO: el perfil de la app de acompañamiento
