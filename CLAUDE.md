@@ -19,7 +19,16 @@ Estamos participando en el **Claude Impact Lab · Longevidad 2026** (Santiago, 5
 
 > Una condición pasa a `activa: true` **solo** cuando sus 5 bloques de cuidados están escritos y con fuente citada. No se activa antes: el tipo `Condicion` está diseñado para que el compilador lo impida. Mostrar contenido genérico para una patología es exactamente lo que prohíbe la regla dura 4.
 
-El detalle completo está en [README.md](README.md). La arquitectura de agentes está en [AGENTS.md](AGENTS.md).
+**Las dos apps del repo.** No es un workspace npm: cada una instala y corre por separado, y comparten `tokens.css` por copia.
+
+| App | Puerto | Qué es | Datos |
+|---|---|---|---|
+| `apps/app-web` | 4321 | La web del diagnóstico: landing, menú de 3, chat con Claude, apoyos y cuidados. | **No pide nada.** Sin login, sin formulario, sin `<input>`. |
+| `apps/app-gecko` | 4322 | La web de acompañamiento continuo: correo, código y perfil. Registro **mock declarado en pantalla**. | Pide un correo. Solo `sessionStorage`, campo precargado con uno sintético. |
+
+> Que app-gecko esté separada es la decisión que permite que app-web siga prometiendo «no pedimos tu nombre ni tu RUT, nunca». Si algún día app-web pide un dato, esa promesa se rompe y con ella la restricción 1 del brief de diseño.
+
+Cómo levantarlas está en [README.md](README.md#instalación-y-ejecución). El detalle del proyecto está en el mismo README, y la arquitectura de agentes en [AGENTS.md](AGENTS.md).
 
 ---
 
