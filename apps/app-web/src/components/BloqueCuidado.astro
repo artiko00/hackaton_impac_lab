@@ -44,16 +44,20 @@ const id = `bloque-${bloque.indice}`;
 const idTitulo = `${id}-titulo`;
 
 /* La barra enciende un segmento por bloque alcanzado, y el contador dice
-   cuántos quedan DESPUÉS de este. Encendidos + faltantes = 5, siempre. */
+   cuántos quedan DESPUÉS de este. Encendidos + faltantes = 5, siempre.
+
+   El contador mide AVANCE DE LECTURA y nada más: los apoyos ya no se
+   desbloquean con esto (antes sí, y el copy lo prometía). Están libres en el
+   menú desde el principio, así que prometer que "se abren" acá sería mentira. */
 const faltan = TOTAL_BLOQUES - bloque.indice;
 const segmentos = Array.from({ length: TOTAL_BLOQUES }, (_, i) => i < bloque.indice);
 
-const textoBoton = ultimo ? 'Listo, terminé los 5' : 'Entendido, sigamos';
+const textoBoton = ultimo ? `Listo, terminé los ${TOTAL_BLOQUES}` : 'Entendido, sigamos';
 const contador = ultimo
-  ? 'Al tocar, se abren tus apoyos.'
+  ? 'Es el último bloque.'
   : faltan === 1
-    ? 'Falta 1 para abrir los apoyos'
-    : `Faltan ${faltan} para abrir los apoyos`;
+    ? 'Falta 1 bloque por leer'
+    : `Faltan ${faltan} bloques por leer`;
 
 const clases = ['bloque-cuidado', primero ? 'bloque-cuidado--primero' : '', clase]
   .filter(Boolean)

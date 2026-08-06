@@ -91,7 +91,7 @@ export function guardarProgreso(bloquesCompletados: number): number {
   return nuevo;
 }
 
-/** Marca los 5 bloques como leídos. Es lo que abre los apoyos en la interfaz. */
+/** Marca los 5 bloques como leídos. No abre nada: es avance de lectura. */
 export function marcarCuidadosCompletos(): void {
   escribirCrudo(CLAVES.progreso, String(TOTAL_BLOQUES));
 }
@@ -101,7 +101,7 @@ export function cuidadosCompletos(): boolean {
   return leerProgreso() >= TOTAL_BLOQUES;
 }
 
-/** Cuántos bloques faltan para abrir los apoyos. */
+/** Cuántos bloques de cuidados le faltan por leer. */
 export function bloquesRestantes(): number {
   return Math.max(0, TOTAL_BLOQUES - leerProgreso());
 }

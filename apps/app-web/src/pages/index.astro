@@ -25,9 +25,18 @@ import { CONDICIONES, ETIQUETA_CORTA } from '../lib/condiciones';
 >
   <div class="contenedor">
     <div class="lectura pila pila--40 landing">
-      <header class="pila pila--8">
-        <p class="landing__saludo">Hola. Vamos a acompañarte.</p>
-        <h1 class="titular landing__titular">¿Qué te dijo el doctor recién?</h1>
+      <header class="pila pila--24">
+        {
+          /* La marca aparece SOLO acá. En las pantallas internas el hilo es el
+             producto y un encabezado le robaría alto en móvil. No es enlace:
+             ya estamos en la home. */
+        }
+        <img class="landing__logo" src="/marca/logo.svg" alt="gecko" width="240" height="69" />
+
+        <div class="pila pila--8">
+          <p class="landing__saludo">Hola. Vamos a acompañarte.</p>
+          <h1 class="titular landing__titular">¿Qué te dijo el doctor recién?</h1>
+        </div>
       </header>
 
       <div class="botones">
@@ -35,7 +44,7 @@ import { CONDICIONES, ETIQUETA_CORTA } from '../lib/condiciones';
           CONDICIONES.map((condicion) => (
             <BotonRespuesta
               variante="landing"
-              href={`/conversacion/${condicion}`}
+              href={`/menu/${condicion}`}
               valor={condicion}
               clase="landing__opcion"
             >
@@ -56,6 +65,16 @@ import { CONDICIONES, ETIQUETA_CORTA } from '../lib/condiciones';
 
 <style>
   .landing { padding-block: var(--esp-5) var(--esp-4); }
+
+  /* 240px es el mínimo al que el gecko conserva los dedos: bajo eso el animal
+     mide menos de 40px de alto y el trazo se ensucia. Entra en la columna de
+     360px del móvil (320px útiles). Alineado a la izquierda como el resto.
+
+     ÚNICA excepción a "todo en rem" del sistema: el logo va en px A PROPÓSITO.
+     Quien sube el tamaño de letra quiere leer el texto, no ver un logo gigante
+     empujando los botones fuera de pantalla. En rem, a 200% de texto el lockup
+     pasaba a 480px y desbordaba la columna de 265px. */
+  .landing__logo { width: 240px; height: auto; justify-self: start; }
 
   /* Encabezado pequeño, 19px, tinta suave. */
   .landing__saludo {

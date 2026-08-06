@@ -8,11 +8,13 @@
  *
  * Los 5 bloques vienen en el HTML, pero se ve UNO A LA VEZ: el avance es un
  * ancla (#bloque-N), así que funciona incluso sin JavaScript. El JavaScript
- * solo agrega memoria de sesión: recordar la condición, guardar por dónde iba
- * y marcar los cuidados como completos para que se abran los apoyos.
+ * solo agrega memoria de sesión: recordar la condición y guardar por dónde iba,
+ * para poder retomar la lectura.
  *
- * Al terminar el bloque 5 NO hay confeti: se marca en sessionStorage y se
- * vuelve al hilo, donde la enfermera dice "te abrí los apoyos".
+ * El progreso NO desbloquea nada: los tres botones del menú están libres desde
+ * el principio. Es avance de lectura y se usa para retomar, nada más.
+ *
+ * Al terminar el bloque 5 NO hay confeti: se vuelve al menú de 3.
  */
 import Base from '../../layouts/Base.astro';
 import BloqueCuidado from '../../components/BloqueCuidado.astro';
@@ -37,12 +39,13 @@ if (!esCondicion(parametro)) {
 }
 const condicion = parametro;
 
-/* Rutas de las otras pantallas. El hilo (brief + menú) y la puerta permanente
-   al chat viven en la misma ruta: /conversacion/<condicion>, la convención que
-   ya usan la landing y la lista de apoyos. Si el equipo la mueve, se cambia
-   AQUÍ y en ningún otro punto de esta pantalla. */
-const RUTA_HILO = `/conversacion/${condicion}`;
-const RUTA_CHAT = RUTA_HILO;
+/* Rutas de las otras pantallas.
+   - El menú de 3 es a donde se vuelve al terminar el bloque 5.
+   - El chat vive en /conversacion/<condicion> y es a donde lleva la puerta
+     permanente "Tengo otra duda", igual que en apoyos y papeles.
+   Si el equipo mueve alguna, se cambia AQUÍ y en ningún otro punto. */
+const RUTA_MENU = `/menu/${condicion}`;
+const RUTA_CHAT = `/conversacion/${condicion}`;
 
 const bloques = obtenerCuidados(condicion);
 ---
@@ -67,7 +70,7 @@ const bloques = obtenerCuidados(condicion);
             bloque={bloque}
             primero={bloque.indice === 1}
             ultimo={bloque.indice === TOTAL_BLOQUES}
-            href={bloque.indice === TOTAL_BLOQUES ? RUTA_HILO : `#bloque-${bloque.indice + 1}`}
+            href={bloque.indice === TOTAL_BLOQUES ? RUTA_MENU : `#bloque-${bloque.indice + 1}`}
           />
         ))
       }
@@ -83,12 +86,7 @@ const bloques = obtenerCuidados(condicion);
   // elegida y cuántos bloques leyó. Si no hay sessionStorage, la pantalla
   // sigue funcionando igual: el avance por ancla no depende de esto.
   import { esCondicion, TOTAL_BLOQUES } from '../../lib/condiciones';
-  import {
-    guardarCondicion,
-    guardarProgreso,
-    leerProgreso,
-    marcarCuidadosCompletos,
-  } from '../../lib/memoria';
+  import { guardarCondicion, guardarProgreso, leerProgreso } from '../../lib/memoria';
 
   const raiz = document.querySelector<HTMLElement>('[data-cuidados]');
 
@@ -117,10 +115,9 @@ const bloques = obtenerCuidados(condicion);
       const indice = Number.parseInt(boton.dataset.valor ?? '', 10);
       if (Number.isNaN(indice)) return;
 
+      // Solo avance de lectura: al llegar a TOTAL_BLOQUES no se abre nada,
+      // el pie de memoria pasa a decir "cuidados completos" y ya.
       guardarProgreso(indice);
-
-      // Bloque 5 terminado: los apoyos quedan abiertos. Sin confeti.
-      if (indice >= TOTAL_BLOQUES) marcarCuidadosCompletos();
     });
   }
 </script>

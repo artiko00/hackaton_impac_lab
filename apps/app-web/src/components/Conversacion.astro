@@ -1,6 +1,6 @@
 ---
 /**
- * Conversacion.astro — el hilo. Pantallas 2 y 3 del spec, en la misma página.
+ * Conversacion.astro — el hilo, el lugar donde Claude trabaja a la vista.
  *
  * "El sitio entero es una conversación que se va llenando de cosas concretas,
  *  y el paciente avanza siempre eligiendo, nunca escribiendo."
@@ -9,13 +9,16 @@
  * elimina la única superficie por donde entrarían datos personales, elimina el
  * teclado y elimina el "no sé qué escribirle".
  *
- * El menú de 3 no es otra pantalla: llega como el SIGUIENTE TURNO DEL HILO.
- * Y el candado responde con OTRA BURBUJA de la enfermera, nunca con un modal.
+ * DÓNDE VIVE AHORA: detrás del botón 1 del menú (/menu/<condicion>). El hilo
+ * ya no es el arranque obligatorio del flujo, pero está intacto: streaming,
+ * estados de espera, aviso de modo simulado y manejo de fallas siguen iguales.
+ *
+ * Al cerrarse el hilo NO aparece el menú de 3 (ese es una pantalla propia):
+ * aparece la SALIDA, y su acción verde es «Ver mis cuidados» — los cuidados no
+ * tienen botón en el menú, así que esta es su puerta principal.
  */
-import Burbuja from './Burbuja.astro';
-import BotonRespuesta from './BotonRespuesta.astro';
 import AvisoPagina from './AvisoPagina.astro';
-import { BARRA_HILO, TOTAL_BLOQUES, type Condicion } from '../lib/condiciones';
+import { BARRA_HILO, type Condicion } from '../lib/condiciones';
 
 export interface Props {
   condicion: Condicion;
@@ -43,11 +46,7 @@ const { condicion } = Astro.props;
 </section>
 
 <script>
-  import {
-    guardarCondicion,
-    marcarCuidadosCompletos,
-    cuidadosCompletos,
-  } from '../lib/memoria';
+  import { guardarCondicion } from '../lib/memoria';
 
   const raiz = document.querySelector<HTMLElement>('[data-hilo]');
   if (raiz) {
@@ -232,7 +231,7 @@ const { condicion } = Astro.props;
           }
           burbujaPaciente(texto);
           mensajes.push({ rol: 'paciente', texto });
-          if (ultimo) mostrarMenu();
+          if (ultimo) mostrarSalida();
           else pedirTurno();
         });
         caja.appendChild(btn);
@@ -241,74 +240,40 @@ const { condicion } = Astro.props;
     }
 
     /* ------------------------------------------------------------------
-       Pantalla 3 — el menú de 3. Llega como el siguiente turno del hilo,
-       precedido por una burbuja. En escritorio SIGUE APILADO.
+       La SALIDA del hilo. La enfermera ya cerró en su último mensaje, así
+       que acá no va otra burbuja: van las puertas.
+
+       «Ver mis cuidados» es la verde porque los cuidados NO tienen botón en
+       el menú de 3 y esta es su entrada principal. Ahí vive el contenido con
+       fuente citada, y no puede quedar sin puerta.
+
+       En escritorio SIGUEN APILADOS: en fila los tres pesarían igual.
        --------------------------------------------------------------- */
 
-    function mostrarMenu() {
+    function mostrarSalida() {
       limpiarAcciones();
-
-      const intro = document.createElement('div');
-      intro.className = 'burbuja burbuja--enfermera';
-      intro.textContent = 'Listo. Ahora elige por dónde seguimos.';
-      hilo.appendChild(intro);
-
-      const abierto = cuidadosCompletos();
 
       const caja = document.createElement('div');
       caja.className = 'botones';
       caja.style.marginTop = 'var(--esp-3)';
 
-      // 1 · Cuidados — activo, verde.
       const cuidados = document.createElement('a');
       cuidados.href = `/cuidados/${condicion}`;
       cuidados.className = 'boton boton--verde';
       cuidados.innerHTML =
-        '¿Qué cuidados debo tener?<span class="boton__sub">5 bloques cortos · 3 min</span>';
+        'Ver mis cuidados<span class="boton__sub">5 bloques cortos · 3 min</span>';
       caja.appendChild(cuidados);
 
-      // 2 · Apoyos — bloqueado hasta terminar cuidados. TOCABLE, no muerto.
-      if (abierto) {
-        const apoyos = document.createElement('a');
-        apoyos.href = `/apoyos/${condicion}`;
-        apoyos.className = 'boton boton--bloqueado boton--desbloqueado';
-        apoyos.innerHTML = 'Apoyos estatales<span class="boton__sub">Ya los tienes abiertos</span>';
-        caja.appendChild(apoyos);
-      } else {
-        const candado = document.createElement('button');
-        candado.type = 'button';
-        candado.className = 'boton boton--bloqueado';
-        candado.setAttribute('aria-disabled', 'false');
-        candado.innerHTML =
-          '🔒 Apoyos estatales<span class="boton__sub">Se abre cuando termines los cuidados</span>';
-        candado.addEventListener('click', () => {
-          // NO es un modal ni un toast: es OTRO MENSAJE DE LA ENFERMERA.
-          const respuesta = document.createElement('div');
-          respuesta.className = 'burbuja burbuja--enfermera';
-          respuesta.innerHTML =
-            'Todavía no, y es a propósito. Quiero que sepas qué te toca cuidar antes de ver los beneficios: así reconoces cuál te sirve de verdad. ' +
-            `Son ${TOTAL_BLOQUES} bloques cortos y después esto se abre solo. ` +
-            '<strong style="color: var(--verde)">Los apoyos están ahí y no se van a ir.</strong>';
-          hilo.appendChild(respuesta);
-          respuesta.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-        });
-        caja.appendChild(candado);
-      }
+      const menu = document.createElement('a');
+      menu.href = `/menu/${condicion}`;
+      menu.className = 'boton boton--contorno';
+      menu.textContent = 'Volver a mis tres opciones';
+      caja.appendChild(menu);
 
-      // 3 · Primer control — reservado al enganche con el acompañamiento continuo.
-      const control = document.createElement('a');
-      control.href = `/papeles/${condicion}`;
-      control.className = 'boton boton--contorno';
-      control.innerHTML = 'Tu primer control<span class="boton__sub">Cuándo volver y qué llevar</span>';
-      caja.appendChild(control);
-
-      acciones.appendChild(caja);
-
-      // Puerta permanente al hilo, disponible en toda pantalla posterior.
+      // Volver a conversar sin salir de la pantalla: el hilo arranca de nuevo.
       const duda = document.createElement('button');
       duda.type = 'button';
       duda.className = 'boton boton--contorno';
-      duda.style.marginTop = 'var(--esp-3)';
       duda.textContent = '💬 Tengo otra duda';
       duda.addEventListener('click', () => {
         turno = 0;
@@ -316,9 +281,9 @@ const { condicion } = Astro.props;
         hilo.replaceChildren();
         pedirTurno();
       });
-      acciones.appendChild(duda);
+      caja.appendChild(duda);
 
-      if (cuidadosCompletos()) marcarCuidadosCompletos();
+      acciones.appendChild(caja);
     }
 
     /* ------------------------------------------------------------------

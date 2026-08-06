@@ -1,0 +1,119 @@
+---
+/**
+ * Pantalla 2 · Menú de 3 — lo primero que ve el paciente tras elegir su
+ * condición en la landing.
+ *
+ * ANTES acá había un brief emocional conversacional obligatorio y este menú
+ * llegaba después, como turno del hilo. Ahora el menú es la entrada y el chat
+ * vive DETRÁS del botón 1 (/conversacion/<condicion>): sigue completo —
+ * streaming, estados de espera, aviso de modo simulado, fallas—, solo cambia
+ * CUÁNDO entra la persona. La línea de contención que daba el brief la carga
+ * ahora el encabezado de esta pantalla.
+ *
+ * La pantalla es 100% ESTÁTICA y sin JavaScript propio: tres enlaces. No
+ * depende del endpoint de chat ni de sessionStorage.
+ *
+ * CERO <input> y CERO <textarea>, como en todo app-web.
+ * NO diagnostica: el encabezado explica un diagnóstico YA emitido en el box.
+ */
+import Base from '../../layouts/Base.astro';
+import BotonRespuesta from '../../components/BotonRespuesta.astro';
+import { enlaceAppGecko } from '../../lib/enlaces';
+import {
+  BARRA_HILO,
+  CONDICIONES,
+  ETIQUETA_CONDICION,
+  esCondicion,
+  type Condicion,
+} from '../../lib/condiciones';
+
+export function getStaticPaths() {
+  return CONDICIONES.map((condicion) => ({ params: { condicion } }));
+}
+
+const parametro = Astro.params.condicion;
+if (!esCondicion(parametro)) {
+  // Inalcanzable: getStaticPaths solo emite las dos condiciones válidas.
+  throw new Error(`Condición desconocida en /menu: ${String(parametro)}`);
+}
+const condicion = parametro;
+
+/* Cómo se nombra el diagnóstico EN EL ENCABEZADO. Es la forma coloquial, la
+   que usa la persona y la que usa el guion del hilo ("la presión alta"), no el
+   término técnico: quien acaba de salir del box repite lo que le dijeron. */
+const NOMBRE_COLOQUIAL: Record<Condicion, string> = {
+  diabetes: 'diabetes tipo 2',
+  hipertension: 'la presión alta',
+};
+---
+
+<Base
+  titulo={`¿Por dónde empezamos? · ${ETIQUETA_CONDICION[condicion]}`}
+  descripcion={`Tres caminos para quien acaba de recibir un diagnóstico de ${ETIQUETA_CONDICION[condicion]}: entender, saber qué le corresponde y que lo acompañen. Sin cuenta, sin datos personales.`}
+  barra={BARRA_HILO[condicion]}
+>
+  <div class="contenedor">
+    <div class="lectura pila pila--40 menu">
+      <header class="pila pila--24">
+        <p class="cuerpo menu__contencion">
+          Te dijeron que tienes <strong>{NOMBRE_COLOQUIAL[condicion]}</strong>. No tienes que
+          entenderlo todo hoy.
+        </p>
+        <h1 class="titular">¿Por dónde quieres empezar?</h1>
+      </header>
+
+      {/* Los tres SIEMPRE están libres: no hay orden obligatorio ni candado.
+          En escritorio SIGUEN APILADOS: en fila los tres pesarían igual. */}
+      <div class="botones">
+        {/* 1 · El hilo con Claude. Verde y primero a propósito: es el camino
+            natural, y es donde la persona ve a la IA trabajando. */}
+        <BotonRespuesta
+          variante="verde"
+          href={`/conversacion/${condicion}`}
+          subtitulo="Conversemos · 3 minutos, sin palabras raras"
+        >
+          Quiero entender qué tengo
+        </BotonRespuesta>
+
+        {/* 2 · Apoyos. Ya no está bloqueado: se entra directo. */}
+        <BotonRespuesta
+          variante="primario"
+          href={`/apoyos/${condicion}`}
+          subtitulo="GES, FOFAR y convenios de farmacia"
+        >
+          ¿Qué me corresponde?
+        </BotonRespuesta>
+
+        {/* 3 · PROVISORIO A PROPÓSITO: el perfil de la app de acompañamiento
+            (app-gecko) todavía no está definido. Sabemos que vive en otro
+            sitio y que pide correo —app-web no pide nada—, y el subtítulo lo
+            dice antes de que la persona toque. Cuando se defina, se revisa
+            este copy y el destino en src/lib/enlaces.ts. */}
+        <BotonRespuesta
+          variante="contorno"
+          href={enlaceAppGecko(condicion)}
+          subtitulo="En otro sitio · te pedirá tu correo"
+        >
+          Quiero que me acompañen después de hoy
+        </BotonRespuesta>
+      </div>
+
+      <p class="nota">
+        Acá no pedimos tu nombre ni tu RUT. Puedes tocar cualquiera de los tres y volver.
+      </p>
+    </div>
+  </div>
+</Base>
+
+<style>
+  .menu {
+    padding-block: var(--esp-4);
+  }
+
+  /* La línea de contención habla con la voz de la enfermera, pero NO es una
+     burbuja: no hay hilo en esta pantalla. Tinta suave para que el titular
+     con la pregunta siga siendo lo primero que se lee. */
+  .menu__contencion {
+    color: var(--tinta-suave);
+  }
+</style>

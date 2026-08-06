@@ -2,14 +2,14 @@
 /**
  * Pantalla 5 · Lista de apoyos.
  *
- * Llega como el siguiente turno del hilo: primero habla la enfermera y después
- * le pasa los papeles. Por eso la burbuja de apertura va arriba y las tarjetas
- * quedan debajo, dentro de la misma columna de lectura.
+ * Se entra por el botón 2 del menú ("¿Qué me corresponde?"), sin ningún paso
+ * previo obligatorio. La burbuja de apertura mantiene la voz de la enfermera
+ * arriba y las tarjetas quedan debajo, en la misma columna de lectura.
  *
  * REGLAS QUE MANDAN AQUÍ:
  * - SOLO apoyos de la condición de la URL. No hay contenido genérico.
- * - El gating es de INTERFAZ, no de acceso: esta URL SIEMPRE responde, haya o
- *   no completado los cuidados. No se revisa memoria para dejar entrar.
+ * - No hay gating: esta pantalla está libre y nunca se revisa memoria para
+ *   dejar entrar. Antes el menú la mostraba con candado; ya no.
  * - Todo el catálogo es dato de ejemplo pendiente de verificar y se dice a la
  *   vista, en el pie de la lista.
  * - Prerenderizada (output: 'static'): no hay `export const prerender`.
@@ -47,7 +47,9 @@ const textoPapeles =
     <div class="lectura pila pila--24 lista-apoyos">
       <div class="hilo">
         <Burbuja>
-          Te abrí los apoyos. Son {total} para {nombreCorto}.<span class="solo-escritorio">
+          Esto es lo que te corresponde: {total} apoyos para {nombreCorto}.<span
+            class="solo-escritorio"
+          >
             {' '}Toca el que te interese y te digo exactamente qué llevar.</span
           >
         </Burbuja>
