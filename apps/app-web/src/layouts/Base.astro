@@ -48,6 +48,11 @@ const enUrgencia = Astro.url.pathname.replace(/\/$/, '') === RUTA_URGENCIA;
     <meta name="theme-color" content="#FCF7F1" />
     <meta name="description" content={descripcion} />
     <meta name="robots" content="noindex" />
+    {/* Marca: el gecko en diagonal. El .svg es lo que usa todo navegador
+        moderno; el .ico queda para los que no leen SVG. Ver docs/marca.md. */}
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <title>{titulo}</title>
   </head>
   <body>
