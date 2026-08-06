@@ -227,13 +227,20 @@ cd apps/app-gecko && npm run build
 
 Al desplegar, app-web necesita `PUBLIC_URL_APP_GECKO` apuntando a la URL pública de app-gecko. Si no se define, cae a `http://localhost:4322`, que solo sirve en desarrollo.
 
+## Texto grande: la regla que hay que respetar al escribir copy
+
+Las 12 pantallas del producto se verificaron a 360 px con el texto del navegador al 200 %, y ninguna desborda en horizontal. **Eso se rompe fácil**, así que al escribir copy nuevo:
+
+- **Ninguna palabra de un botón debería pasar de ~8 letras.** A 200 % una palabra de 12 letras pide más ancho que un teléfono completo y no hay CSS que lo salve sin dejarla ilegible. Por eso el botón dice «Presión alta» y no «Hipertensión», y «¿Qué apoyos tengo?» y no «¿Qué me corresponde?».
+- **Los nombres oficiales sí pueden partirse**, porque no se pueden acortar sin falsearlos. Llevan `overflow-wrap: anywhere` vía `.nombre-oficial` en `tokens.css` y sus equivalentes por pantalla. Si agregas una pantalla con nombres de programas o documentos, aplica lo mismo.
+- **Al medir, compara `scrollWidth` con `clientWidth`, no con `innerWidth`.** La barra de scroll vertical se come ~15 px: contra `innerWidth` una pantalla con 11 px de desborde real da «ok».
+
 ## Pendientes conocidos
 
 Cosas detectadas y **no resueltas**. Están acá para que nadie las redescubra ni las presente como sorpresa ante el jurado.
 
 | Pendiente | Detalle | Impacto |
 |---|---|---|
-| **Desborde con texto al 200 %** | En app-web, subir *solo* el tamaño de fuente del navegador (sin zoom) desborda horizontalmente: la landing da 469 px contra 360 de viewport, y `/menu` da 393. La causa son los grid items de `.pila`, con `min-width: auto` y `overflow-wrap: normal`: el ancho mínimo de una palabra larga estira el contenedor. El arreglo son dos líneas en `tokens.css`. app-gecko **no** tiene el problema. | Medio. Contradice la regla del propio `tokens.css` («zoom 200 % tiene que funcionar») y afecta justo al usuario de 50+ con presbicia. El zoom de navegador (Ctrl +) sí funciona. |
 | **El perfil de app-gecko no está definido** | El copy del tercer botón («Quiero que me acompañen después de hoy») es deliberadamente vago porque todavía no se decidió qué hace el perfil: ¿recordatorios del control, guardar progreso, seguimiento con el equipo clínico? | Alto para el pitch: sin esto, el botón promete algo que no se puede explicar. |
 | **Claude quedó opcional en el flujo** | Al no haber brief obligatorio, el paciente puede completar el recorrido sin usar el chat. Ver [flujo-usuario.md](docs/flujo-usuario.md#riesgo-frente-a-la-rúbrica-del-lab). | Alto ante la rúbrica. Mitigado con jerarquía visual: la demo entra por el botón verde. |
 | **El catálogo de apoyos es semilla** | Los datos de `lib/apoyos.ts` están pendientes de verificar y el sitio lo declara al pie de la lista. | Alto: la regla dura 4 exige fuente para toda afirmación. |
